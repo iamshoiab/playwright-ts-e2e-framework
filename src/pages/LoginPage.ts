@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 export class LoginPage extends BasePage {
@@ -25,8 +25,7 @@ export class LoginPage extends BasePage {
     await this.loginButton.click();
   }
 
-  async expectErrorMessage(expectedText: string): Promise<void> {
-    await expect(this.errorMessage).toBeVisible();
-    await expect(this.errorMessage).toContainText(expectedText);
+  async getErrorText(): Promise<string> {
+    return (await this.errorMessage.textContent()) ?? '';
   }
 }

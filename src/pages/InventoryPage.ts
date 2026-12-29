@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 export type SortOption = 'az' | 'za' | 'lohi' | 'hilo';
@@ -19,42 +19,47 @@ export class InventoryPage extends BasePage {
     this.cartLink = page.locator('[data-test="shopping-cart-link"]');
   }
 
-  async expectLoaded(): Promise<void> {
-    await expect(this.page).toHaveURL(/.*inventory\.html/);
-    await expect(this.title).toHaveText('Products');
-  }
-
   private getItemCard(itemName: string): Locator {
     return this.inventoryItems.filter({ hasText: itemName });
   }
 
   async addItemToCart(itemName: string): Promise<void> {
-    const item = this.getItemCard(itemName);
-    await item.getByRole('button', { name: 'Add to cart' }).click();
+    await this.getItemCard(itemName).getByRole('button', { name: 'Add to cart' }).click();
   }
 
   async removeItemFromCart(itemName: string): Promise<void> {
-    const item = this.getItemCard(itemName);
-    await item.getByRole('button', { name: 'Remove' }).click();
+    await this.getItemCard(itemName).getByRole('button', { name: 'Remove' }).click();
+  }
+
+  async openProductDetails(itemName: string): Promise<void> {
+    await this.getItemCard(itemName).locator('[data-test="inventory-item-name"]').click();
   }
 
   async sortBy(option: SortOption): Promise<void> {
     await this.sortDropdown.selectOption(option);
   }
 
-  async getItemPrices(): Promise<number[]> {
-    const priceTexts = await this.inventoryItems
-      .locator('[data-test="inventory-item-price"]')
-      .allTextContents();
-    return priceTexts.map((price) => Number(price.replace('$', '')));
+  async getItemNames(): Promise<string[]> {
+    return this.inventoryItems.locator('[data-test="inventory-item-name"]').allTextContents();
   }
 
-  async expectCartCount(count: number): Promise<void> {
-    if (count === 0) {
-      await expect(this.cartBadge).toBeHidden();
-      return;
+  async getItemPriceTexts(): Promise<string[]> {
+    return this.inventoryItems.locator('[data-test="inventory-item-price"]').allTextContents();
+  }
+
+  async getItemActionButtonText(itemName: string): Promise<string> {
+    return (
+      (await this.getItemCard(itemName)
+        .getByRole('button', { name: /^(Add to cart|Remove)$/ })
+        .textContent()) ?? ''
+    );
+  }
+
+  async getCartCountText(): Promise<string> {
+    if (!(await this.cartBadge.isVisible())) {
+      return '0';
     }
-    await expect(this.cartBadge).toHaveText(String(count));
+    return (await this.cartBadge.textContent()) ?? '0';
   }
 
   async openCart(): Promise<void> {

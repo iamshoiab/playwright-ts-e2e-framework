@@ -8,6 +8,7 @@
     "test:chromium": "playwright test --project=chromium",
     "test:headed": "playwright test --headed --project=chromium",
     "test:ui": "playwright test --ui",
+    "typecheck": "tsc --noEmit",
     "report": "playwright show-report"
   },
   "keywords": [],
@@ -16,6 +17,7 @@
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
+    "dotenv": "^18.0.10",
     "typescript": "^7.1.2"
   }
 }

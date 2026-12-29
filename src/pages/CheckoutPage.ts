@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 export interface CheckoutInfo {
@@ -38,8 +38,11 @@ export class CheckoutPage extends BasePage {
     await this.finishButton.click();
   }
 
-  async expectOrderComplete(): Promise<void> {
-    await expect(this.page).toHaveURL(/.*checkout-complete\.html/);
-    await expect(this.completeHeader).toHaveText('Thank you for your order!');
+  async getCompleteHeaderText(): Promise<string> {
+    return (await this.completeHeader.textContent()) ?? '';
+  }
+
+  async getErrorText(): Promise<string> {
+    return (await this.errorMessage.textContent()) ?? '';
   }
 }

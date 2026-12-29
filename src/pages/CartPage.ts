@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 export class CartPage extends BasePage {
@@ -15,21 +15,19 @@ export class CartPage extends BasePage {
     this.continueShoppingButton = page.locator('[data-test="continue-shopping"]');
   }
 
-  async expectLoaded(): Promise<void> {
-    await expect(this.page).toHaveURL(/.*cart\.html/);
-    await expect(this.title).toHaveText('Your Cart');
-  }
-
-  async expectItemInCart(itemName: string): Promise<void> {
-    await expect(this.cartItems.filter({ hasText: itemName })).toBeVisible();
+  async getCartItemNames(): Promise<string[]> {
+    return this.cartItems.locator('[data-test="inventory-item-name"]').allTextContents();
   }
 
   async removeItem(itemName: string): Promise<void> {
-    const item = this.cartItems.filter({ hasText: itemName });
-    await item.getByRole('button', { name: 'Remove' }).click();
+    await this.cartItems.filter({ hasText: itemName }).getByRole('button', { name: 'Remove' }).click();
   }
 
   async proceedToCheckout(): Promise<void> {
     await this.checkoutButton.click();
+  }
+
+  async continueShopping(): Promise<void> {
+    await this.continueShoppingButton.click();
   }
 }
