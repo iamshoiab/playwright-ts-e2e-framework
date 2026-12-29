@@ -10,10 +10,11 @@ export class ProductDetailPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.productName = page.locator('[data-test="inventory-item-name"]');
-    this.productPrice = page.locator('[data-test="inventory-item-price"]');
-    this.addToCartButton = page.getByRole('button', { name: 'Add to cart' });
-    this.removeButton = page.getByRole('button', { name: 'Remove' });
+    const detailContainer = page.locator('.inventory_details_container');
+    this.productName = detailContainer.locator('[data-test="inventory-item-name"]');
+    this.productPrice = detailContainer.locator('[data-test="inventory-item-price"]');
+    this.addToCartButton = detailContainer.getByRole('button', { name: 'Add to cart' });
+    this.removeButton = detailContainer.getByRole('button', { name: 'Remove' });
     this.backToProductsButton = page.locator('[data-test="back-to-products"]');
   }
 
